@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 3
   tags:
   - Enemy
+  - Bully
+  - Teacher
   layers:
   - Default
   - TransparentFX
