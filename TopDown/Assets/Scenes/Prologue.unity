@@ -157,7 +157,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2010067267371009189, guid: 92b19398048404446bff65372d6132ea, type: 3}
+  m_Sprite: {fileID: -2109349476472730715, guid: ef4b6f6c969a0684494de8d151562c5b, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -587,13 +587,13 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uD558\uC554.. \uC878\uB824.."
-    portrait: {fileID: -2027378345106004805, guid: 257b8110632e96b40bb14cd101fd3a80, type: 3}
+    portrait: {fileID: -2109349476472730715, guid: ef4b6f6c969a0684494de8d151562c5b, type: 3}
   - speaker: 
     text: "\uC5B4\uC81C \uC0DD\uAC01\uC774 \uB9CE\uC544\uC11C \uC7A0\uC744 \uBABB\uC7A4\uC5B4..."
-    portrait: {fileID: -8427699764845067584, guid: e924c29617fe97947888df3b472da82f, type: 3}
+    portrait: {fileID: -2109349476472730715, guid: ef4b6f6c969a0684494de8d151562c5b, type: 3}
   - speaker: 
     text: "\uC74C...?"
-    portrait: {fileID: -9197614001361547850, guid: 6015f33f3de0cc8419b52a375f6a4fae, type: 3}
+    portrait: {fileID: -2109349476472730715, guid: ef4b6f6c969a0684494de8d151562c5b, type: 3}
   picture: {fileID: 106445736}
   nameText: {fileID: 852097369}
   bodyText: {fileID: 366828931}

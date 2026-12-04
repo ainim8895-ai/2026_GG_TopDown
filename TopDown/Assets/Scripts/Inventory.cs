@@ -1,24 +1,33 @@
 
 using UnityEngine;
+using TMPro;
 
 public class Inventory : MonoBehaviour
 {
     [Header("열쇠 설정")]
     public int keys = 0;
 
+    [Header("열쇠 텍스트")]
+    public TMP_Text keyText;
+
     [Header("열쇠 이미지")]
     public GameObject[] keyIcons;
 
     void Start()
     {
+        keys = GameData.keys;
         UpdateKeyIcons();
+        UpdateKeyText();
     }
 
     // 열쇠 획득
     public void AddKey()
     {
-        keys++;
+        keys += 1;
+        GameData.keys = keys;
+
         UpdateKeyIcons();
+        UpdateKeyText();
 
         Debug.Log("열쇠 획득! 현재 개수: " + keys);
     }
@@ -33,7 +42,10 @@ public class Inventory : MonoBehaviour
         }
 
         keys -= amount;
+        GameData.keys = keys;
+
         UpdateKeyIcons();
+        UpdateKeyText();
 
         Debug.Log("열쇠 사용! 남은 개수: " + keys);
         return true;
@@ -47,5 +59,12 @@ public class Inventory : MonoBehaviour
             if (keyIcons[i] != null)
                 keyIcons[i].SetActive(i < keys);
         }
+    }
+
+    // 열쇠 텍스트 갱신
+    void UpdateKeyText()
+    {
+        if (keyText != null)
+            keyText.text = "열쇠 " + keys;
     }
 }
