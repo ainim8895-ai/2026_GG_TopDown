@@ -51,6 +51,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // 데미지 처리
     void TakeDamage(string enemyType)
     {
         life--;
@@ -65,6 +66,16 @@ public class PlayerHealth : MonoBehaviour
         {
             isDead = true;
 
+            // 게임 오버 BGM 변경
+            BGMManager bgmManager =
+                FindFirstObjectByType<BGMManager>();
+
+            if (bgmManager != null)
+            {
+                bgmManager.PlayGameOverBGM();
+            }
+
+            // 적 종류에 따른 게임 오버 화면
             if (enemyType == "Bully")
             {
                 bullyGameOverPanel.SetActive(true);
@@ -75,11 +86,13 @@ public class PlayerHealth : MonoBehaviour
             }
 
             Debug.Log("GAME OVER!");
-            isDead = true;
+
+            // 게임 정지
             Time.timeScale = 0f;
         }
     }
 
+    // 하트 이미지 갱신
     void UpdateHearts()
     {
         for (int i = 0; i < hearts.Length; i++)

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -59,8 +58,11 @@ public class DialogueBox : MonoBehaviour
         }
     }
 
+    // 대화 시작
     public void Open(Talk talk)
     {
+        if (isOpen || talk == null) return;
+
         current = talk;
         index = 0;
         isOpen = true;
@@ -70,9 +72,9 @@ public class DialogueBox : MonoBehaviour
         ShowLine();
     }
 
+    // 대사 출력
     void ShowLine()
     {
-        // 대화 효과음
         if (nextSound != null)
         {
             nextSound.Play();
@@ -81,7 +83,6 @@ public class DialogueBox : MonoBehaviour
         nameText.text = current.lines[index].speaker;
         bodyText.text = current.lines[index].text;
 
-        // 캐릭터 초상화
         Sprite face = current.lines[index].portrait;
 
         portraitImage.sprite = face;
@@ -95,6 +96,7 @@ public class DialogueBox : MonoBehaviour
         }
     }
 
+    // 다음 대사
     void Next()
     {
         index += 1;
@@ -113,6 +115,7 @@ public class DialogueBox : MonoBehaviour
         }
     }
 
+    // 선택지 표시
     void ShowChoices()
     {
         choosing = true;
@@ -123,6 +126,7 @@ public class DialogueBox : MonoBehaviour
         choicePanel.SetActive(true);
     }
 
+    // 선택지 선택
     void Choose(int number)
     {
         Talk chosen = current;
@@ -139,6 +143,7 @@ public class DialogueBox : MonoBehaviour
         }
     }
 
+    // 대화 종료
     void Close()
     {
         choosing = false;
