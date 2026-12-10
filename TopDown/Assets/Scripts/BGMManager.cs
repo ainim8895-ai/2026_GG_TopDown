@@ -32,9 +32,15 @@ public class BGMManager : MonoBehaviour
         }
 
         instance = this;
+
         DontDestroyOnLoad(gameObject);
 
         audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
 
         audioSource.loop = true;
         audioSource.playOnAwake = false;
@@ -44,31 +50,39 @@ public class BGMManager : MonoBehaviour
 
     void Start()
     {
+        // 게임 최초 실행 시 현재 씬 BGM 재생
         ChangeBGM(SceneManager.GetActiveScene().name);
     }
 
-    // 씬이 변경되면 해당 씬의 BGM 재생
+    // 씬 변경 시 호출
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         isGameOver = false;
+
         ChangeBGM(scene.name);
     }
 
-    // 씬별 일반 BGM
+    // 씬별 BGM 변경
     void ChangeBGM(string sceneName)
     {
         foreach (SceneBGM item in sceneBGMs)
         {
             if (item.sceneName == sceneName)
             {
-                if (audioSource.clip != item.bgm)
+                if (item.bgm == null)
                 {
                     audioSource.Stop();
-                    audioSource.clip = item.bgm;
-                    audioSource.Play();
+                    audioSource.clip = null;
+                    return;
                 }
-                else if (!audioSource.isPlaying)
+
+                if (audioSource.clip != item.bgm ||
+                    !audioSource.isPlaying)
                 {
+                    audioSource.Stop();
+
+                    audioSource.clip = item.bgm;
+                    audioSource.loop = true;
                     audioSource.Play();
                 }
 
@@ -76,6 +90,7 @@ public class BGMManager : MonoBehaviour
             }
         }
 
+        // 해당 씬에 등록된 BGM이 없을 때
         audioSource.Stop();
         audioSource.clip = null;
     }

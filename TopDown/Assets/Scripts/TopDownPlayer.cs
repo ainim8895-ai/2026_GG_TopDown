@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class TopDownPlayer : MonoBehaviour
 {
@@ -35,6 +36,19 @@ public class TopDownPlayer : MonoBehaviour
     public Transform maleCharacter;
     public float blushDistance = 3f;
 
+    [Header("효과음 설정")]
+    public SFXManager sfxManager;
+
+    [Header("발소리 설정")]
+    public AudioSource footstepSource;
+    public AudioClip outsideSound;
+    public AudioClip hallwaySound;
+    public AudioClip gymSound;
+    public float stepInterval = 0.3f;
+
+    private AudioClip currentFootstep;
+    private float footstepTimer = 0f;
+
     private Vector2 moveInput;
     private Vector2 facingDir = Vector2.down;
 
@@ -55,6 +69,31 @@ public class TopDownPlayer : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
+
+        // 현재 씬에 맞는 발소리 선택
+        string sceneName = SceneManager.GetActiveScene().name;
+
+        switch (sceneName)
+        {
+            case "Stage1":
+                currentFootstep = outsideSound;
+                break;
+
+            case "Stage2":
+                currentFootstep = hallwaySound;
+                break;
+
+            case "Stage3":
+                currentFootstep = gymSound;
+                break;
+        }
+
+        // 발소리 AudioSource 설정
+        if (footstepSource != null)
+        {
+            footstepSource.playOnAwake = false;
+            footstepSource.loop = false;
+        }
     }
 
     // 이동 입력
@@ -96,6 +135,15 @@ public class TopDownPlayer : MonoBehaviour
         // 거리 확인
         bool isBlushing = IsMaleNearby();
         bool isWorried = IsEnemyNearby();
+
+        // 남주 근처에서 심장 박동 재생
+        if (sfxManager != null)
+        {
+            sfxManager.SetHeartbeat(isBlushing);
+        }
+
+        // 발소리 재생
+        UpdateFootsteps();
 
         // 상태 결정: 남주 반응 우선
         int newState = 0;
@@ -174,6 +222,40 @@ public class TopDownPlayer : MonoBehaviour
         sr.sprite = currentSprites[frameIndex];
     }
 
+    // 발소리 재생
+    void UpdateFootsteps()
+    {
+        // 움직이지 않을 때
+        if (moveInput.magnitude < 0.2f)
+        {
+            footstepTimer = 0f;
+
+            if (footstepSource != null)
+                footstepSource.Stop();
+
+            return;
+        }
+
+        // 발소리 또는 AudioSource가 없으면 중단
+        if (currentFootstep == null || footstepSource == null)
+            return;
+
+        // 이미 발소리가 재생 중이면 다음 소리 대기
+        if (footstepSource.isPlaying)
+            return;
+
+        footstepTimer += Time.deltaTime;
+
+        // 발소리 재생
+        if (footstepTimer >= stepInterval)
+        {
+            footstepSource.clip = currentFootstep;
+            footstepSource.Play();
+
+            footstepTimer = 0f;
+        }
+    }
+
     // 상태에 맞는 스프라이트 선택
     Sprite[] GetSprites(
         Sprite[] blush,
@@ -235,5 +317,14 @@ public class TopDownPlayer : MonoBehaviour
         }
 
         return false;
+    }
+
+    void OnDisable()
+    {
+        if (footstepSource != null)
+            footstepSource.Stop();
+
+        if (sfxManager != null)
+            sfxManager.SetHeartbeat(false);
     }
 }

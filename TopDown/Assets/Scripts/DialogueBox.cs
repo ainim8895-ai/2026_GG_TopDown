@@ -1,7 +1,9 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine.UI;
+using System.Collections;
 
 public class DialogueBox : MonoBehaviour
 {
@@ -24,6 +26,14 @@ public class DialogueBox : MonoBehaviour
     public Image portraitImage;
     public AudioSource nextSound;
 
+    [Header("Skip Settings")]
+    public Button skipButton;
+    public TMP_Text skipButtonText;
+    public float skipDelay = 0.15f;
+
+    private bool isSkipping = false;
+    private Coroutine skipCoroutine;
+
     void Update()
     {
         Keyboard kb = Keyboard.current;
@@ -33,32 +43,21 @@ public class DialogueBox : MonoBehaviour
         if (choosing)
         {
             if (kb.digit1Key.wasPressedThisFrame)
-            {
                 Choose(1);
-            }
             else if (kb.digit2Key.wasPressedThisFrame)
-            {
                 Choose(2);
-            }
         }
         else if (kb.eKey.wasPressedThisFrame)
         {
             if (isOpen)
-            {
                 Next();
-            }
             else if (nearTalk != null)
-            {
                 Open(nearTalk);
-            }
             else if (nearDoor != null)
-            {
                 nearDoor.Use();
-            }
         }
     }
 
-    // 대화 시작
     public void Open(Talk talk)
     {
         if (isOpen || talk == null) return;
@@ -72,13 +71,10 @@ public class DialogueBox : MonoBehaviour
         ShowLine();
     }
 
-    // 대사 출력
     void ShowLine()
     {
         if (nextSound != null)
-        {
             nextSound.Play();
-        }
 
         nameText.text = current.lines[index].speaker;
         bodyText.text = current.lines[index].text;
@@ -91,12 +87,9 @@ public class DialogueBox : MonoBehaviour
         bool last = index == current.lines.Length - 1;
 
         if (last && current.choice1 != "")
-        {
             ShowChoices();
-        }
     }
 
-    // 다음 대사
     void Next()
     {
         index += 1;
@@ -115,10 +108,11 @@ public class DialogueBox : MonoBehaviour
         }
     }
 
-    // 선택지 표시
     void ShowChoices()
     {
         choosing = true;
+
+        StopSkip();
 
         choiceText1.text = "1. " + current.choice1;
         choiceText2.text = "2. " + current.choice2;
@@ -126,7 +120,6 @@ public class DialogueBox : MonoBehaviour
         choicePanel.SetActive(true);
     }
 
-    // 선택지 선택
     void Choose(int number)
     {
         Talk chosen = current;
@@ -134,18 +127,66 @@ public class DialogueBox : MonoBehaviour
         Close();
 
         if (number == 1)
-        {
             chosen.onChoice1.Invoke();
+        else
+            chosen.onChoice2.Invoke();
+    }
+
+    // 스킵 버튼
+    public void ToggleSkip()
+    {
+        if (!isOpen || choosing) return;
+
+        if (isSkipping)
+        {
+            StopSkip();
         }
         else
         {
-            chosen.onChoice2.Invoke();
+            isSkipping = true;
+
+            if (skipButtonText != null)
+                skipButtonText.text = "STOP ■";
+
+            skipCoroutine = StartCoroutine(SkipDialogue());
         }
     }
 
-    // 대화 종료
+    // 자동 대화 넘기기
+    IEnumerator SkipDialogue()
+    {
+        while (isOpen && !choosing)
+        {
+            yield return new WaitForSeconds(skipDelay);
+
+            if (!isOpen || choosing)
+                break;
+
+            Next();
+        }
+
+        StopSkip();
+    }
+
+    // 스킵 중지
+    void StopSkip()
+    {
+        isSkipping = false;
+
+        if (skipCoroutine != null)
+        {
+            StopCoroutine(skipCoroutine);
+            skipCoroutine = null;
+        }
+
+        if (skipButtonText != null)
+            skipButtonText.text = "SKIP ▶▶";
+    }
+
     void Close()
     {
+        StopSkip();
+
         choosing = false;
         isOpen = false;
 
